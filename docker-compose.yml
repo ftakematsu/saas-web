@@ -1,0 +1,14 @@
+version: "3.9"
+
+services:
+  angular:
+    image: node:22
+    container_name: saas-web
+    build:
+      context: .
+    ports:
+      - "4200:4200"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm start
