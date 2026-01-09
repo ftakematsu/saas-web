@@ -1,0 +1,15 @@
+.login-container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.full-width {
+  width: 100%;
+}
+
+mat-card {
+  width: 320px;
+  padding: 24px;
+}
