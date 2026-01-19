@@ -1,0 +1,36 @@
+<div class="h-screen flex flex-col">
+  <!-- Toolbar fixa -->
+  <mat-toolbar color="primary" class="flex justify-between">
+    <span class="font-semibold">SaaS Web</span>
+
+    <button mat-button (click)="logout()">
+      Sair
+    </button>
+  </mat-toolbar>
+
+  <!-- Corpo -->
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- Menu lateral fixo -->
+    <aside class="w-64 bg-gray-100 p-4 hidden md:block">
+      <nav class="space-y-2">
+        <button mat-button class="w-full justify-start" routerLink="/home">
+          Home
+        </button>
+
+        <button mat-button class="w-full justify-start" (click)="goToUsers()">
+          Usuários
+        </button>
+
+        <button mat-button class="w-full justify-start" routerLink="/settings">
+          Configurações
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Conteúdo dinâmico -->
+    <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
