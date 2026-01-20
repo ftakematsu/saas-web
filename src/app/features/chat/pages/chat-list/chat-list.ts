@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { OnDestroy } from '@angular/core';
-import { EchoService } from '../../../../core/services/echo.service';
+import { WebsocketService } from '../../../../core/services/websocket.service';
 
 @Component({
   selector: 'app-chat-list',
@@ -32,12 +32,17 @@ export class ChatList implements OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private chatService: ChatService,
-    private echoService: EchoService
+    private ws: WebsocketService,
   ) {}
 
   ngOnInit(): void {
     this.otherUserId = Number(this.route.snapshot.paramMap.get('userId'));
     this.initConversation();
+    this.ws.echo
+          .private(`conversation.${this.conversationId}`)
+          .listen('MessageSent', (e: any) => {
+            this.messages.push(e.message);
+          });
   }
 
   initConversation() {
@@ -62,7 +67,7 @@ export class ChatList implements OnDestroy {
   }
 
   listenMessages() {
-    this.echoService
+    this.ws
       .joinConversation(this.conversationId)
       .listen('.message.sent', (e: any) => {
         // evita duplicar mensagem enviada pelo próprio usuário
@@ -90,7 +95,7 @@ export class ChatList implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.conversationId) {
-      this.echoService.leaveConversation(this.conversationId);
+      this.ws.leaveConversation(this.conversationId);
     }
   }
 

@@ -7,30 +7,38 @@ import Pusher from 'pusher-js';
 @Injectable({
   providedIn: 'root'
 })
-export class EchoService {
+export class WebsocketService {
   echo!: Echo<'pusher'>;
 
   constructor() {
     (window as any).Pusher = Pusher;
 
-    this.echo = new Echo({
+    this.echo = new Echo<'pusher'>({
       broadcaster: 'pusher',
-      key: 'PUSHER_APP_KEY',
-      cluster: 'mt1', // ou o seu
-      wsHost: 'localhost',
+
+      key: 'app-key', // 🔥 PUSHER_APP_KEY
+
+      cluster: 'mt1',
+
+      wsHost: 'localhost', // 🔥 NÃO usar "soketi" no browser
       wsPort: 6001,
       wssPort: 6001,
+
       forceTLS: false,
       encrypted: false,
+
       disableStats: true,
       enabledTransports: ['ws', 'wss'],
+
       authEndpoint: 'http://localhost:8000/broadcasting/auth',
+
       auth: {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('token')}`
         }
       }
     });
+
   }
 
   joinConversation(conversationId: number) {
