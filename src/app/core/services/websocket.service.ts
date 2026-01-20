@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
+import { environment } from '../../../environment/environment';
+import { AuthService } from './auth.service';
 
 (window as any).Pusher = Pusher;
 
@@ -10,7 +12,7 @@ import Pusher from 'pusher-js';
 export class WebsocketService {
   echo!: Echo<'pusher'>;
 
-  constructor() {
+  constructor(private authService: AuthService) {
     (window as any).Pusher = Pusher;
 
     this.echo = new Echo<'pusher'>({
@@ -20,7 +22,7 @@ export class WebsocketService {
 
       cluster: 'mt1',
 
-      wsHost: 'localhost', // 🔥 NÃO usar "soketi" no browser
+      wsHost: environment.wsHost, // 🔥 NÃO usar "soketi" no browser
       wsPort: 6001,
       wssPort: 6001,
 
@@ -30,11 +32,11 @@ export class WebsocketService {
       disableStats: true,
       enabledTransports: ['ws', 'wss'],
 
-      authEndpoint: 'http://localhost:8000/broadcasting/auth',
+      authEndpoint: `${environment.wsUrl}/broadcasting/auth`,
 
       auth: {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${this.authService.getToken()}`
         }
       }
     });

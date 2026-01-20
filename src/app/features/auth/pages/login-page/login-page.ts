@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
   standalone: true,
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
-  imports: [CommonModule, FormsModule, 
+  imports: [CommonModule, FormsModule,
     MatInputModule,
     MatButtonModule,
     MatCardModule,
@@ -39,6 +39,7 @@ export class LoginPage {
     this.authService.login(this.email, this.password).subscribe({
       next: (response) => {
         this.authService.saveToken(response.access_token);
+        this.authService.setUser(response.user);
         this.loading = false;
         this.router.navigate(['/home']);
       },
@@ -49,6 +50,6 @@ export class LoginPage {
       }
     });
   }
-  
+
 
 }

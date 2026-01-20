@@ -1,4 +1,6 @@
 export const environment = {
-  production: false,
+  production: true,
   apiUrl: 'http://localhost:8000/api/v1',
+  wsUrl: 'http://localhost:8000',
+  wsHost: 'localhost'
 };

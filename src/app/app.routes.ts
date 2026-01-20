@@ -10,12 +10,11 @@ export const routes: Routes = [
         path: '',
         component: LayoutComponent,
         children: [
-        { path: 'home', component: HomeComponent },
-        { path: 'users', component: UsersList },
-        { path: 'chat/:userId', component: ChatList },
-        // { path: 'settings', component: SettingsComponent },
+            { path: 'home', component: HomeComponent },
+            { path: 'users', component: UsersList },
+            { path: 'chat/:userId', component: ChatList },
+            // { path: 'settings', component: SettingsComponent },
         ]
     },
     { path: 'login', component: LoginPage },
-    { path: '', redirectTo: 'login', pathMatch: 'full' }
 ];

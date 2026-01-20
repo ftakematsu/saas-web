@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Message } from '../../models/message.model';
 import { ChatService } from '../../services/chat.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { OnDestroy } from '@angular/core';
 import { WebsocketService } from '../../../../core/services/websocket.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-chat-list',
@@ -27,22 +29,38 @@ export class ChatList implements OnDestroy {
   messageText = '';
   loading = true;
 
-  currentUserId = 1;
+  currentUserId!: number;
 
   constructor(
     private route: ActivatedRoute,
     private chatService: ChatService,
+    private authService: AuthService,
     private ws: WebsocketService,
-  ) {}
+    private router: Router
+  ) {
+    // Realiza a observação da variável observável
+    this.authService.user$
+      .pipe(takeUntilDestroyed()) // Garante que a observação seja encerrada quando o componente for destruído (evita memory leak)
+      .subscribe((user) => {
+        // Em caso de alteração, definir o usuário ID logado
+        if (user) {
+          this.currentUserId = user.id;
+        }
+      });
+  }
 
   ngOnInit(): void {
+    const user = this.authService.currentUser;
+
+    if (!user) {
+      // redirecionar pro login se quiser
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    this.currentUserId = Number(user.id);
     this.otherUserId = Number(this.route.snapshot.paramMap.get('userId'));
     this.initConversation();
-    this.ws.echo
-          .private(`conversation.${this.conversationId}`)
-          .listen('MessageSent', (e: any) => {
-            this.messages.push(e.message);
-          });
   }
 
   initConversation() {
@@ -51,7 +69,7 @@ export class ChatList implements OnDestroy {
         next: (res) => {
           this.conversationId = res.id;
           this.loadMessages();
-          this.listenMessages(); // 👈 aqui
+          this.listenMessages(); // Fundamental para receber mensagens em tempo real via websocket
         }
       });
   }
@@ -71,9 +89,15 @@ export class ChatList implements OnDestroy {
       .joinConversation(this.conversationId)
       .listen('.message.sent', (e: any) => {
         // evita duplicar mensagem enviada pelo próprio usuário
-        if (e.message.userId !== this.currentUserId) {
-          this.messages.push(e.message);
-        }
+        const senderId = Number(e.message.userId);
+        const currentId = Number(this.currentUserId);
+
+        //console.log('sender:', senderId, 'current:', currentId);
+
+        if (senderId === currentId) return;
+
+        this.messages.push(e.message);
+
       });
   }
 
@@ -82,14 +106,15 @@ export class ChatList implements OnDestroy {
 
     const content = this.messageText;
     this.messageText = '';
+    this.messages.push({
+      conversationId: this.conversationId,
+      userId: this.currentUserId,
+      content
+    });
 
     this.chatService.sendMessage(this.conversationId, content)
       .subscribe(() => {
-        this.messages.push({
-          conversationId: this.conversationId,
-          userId: this.currentUserId,
-          content
-        });
+
       });
   }
 
